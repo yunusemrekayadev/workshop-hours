@@ -1,0 +1,97 @@
+name: Workshop Hours CI
+
+on:
+  push:
+    branches: [main, dev, test]
+  pull_request:
+    branches: [main, dev, test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workshop-hours-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.7'
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib/core lib/features lib/main.dart lib/workshop_app.dart test integration_test tool
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub --coverage
+      - run: dart run tool/check_coverage.dart
+      - run: flutter build apk --debug --no-pub
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: workshop-hours-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      WORKSHOP_USE_INSTALLED_CLI: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: '3.5.0'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.7'
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Start Supabase and verify database permissions and concurrency
+        run: |
+          supabase start >/dev/null
+          supabase test db
+          node backend/seed-local.mjs
+          node --test backend/concurrent-booking.test.mjs
+          local_key="$(supabase status -o env | sed -n 's/^PUBLISHABLE_KEY="\([^"]*\)"$/\1/p')"
+          test -n "$local_key"
+          printf 'WORKSHOP_LOCAL_KEY=%s\n' "$local_key" >> "$GITHUB_ENV"
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            flutter test --no-pub integration_test -d emulator-5554
+            flutter test --no-pub integration_test -d emulator-5554 --dart-define=WORKSHOP_BACKEND=supabase --dart-define=SUPABASE_URL=http://10.0.2.2:54321 --dart-define=SUPABASE_PUBLISHABLE_KEY="$WORKSHOP_LOCAL_KEY"
+
+  publish-preview:
+    name: Record verified preview
+    if: github.event_name != 'pull_request' && contains(fromJSON('["main", "dev", "test"]'), github.ref_name)
+    needs: [verify, integration]
+    runs-on: ubuntu-24.04
+    environment: ${{ github.ref_name }}
+    steps:
+      - name: Link the verified build
+        run: printf 'The checked Android debug APK is available in this workflow run’s Artifacts.\n' >> "$GITHUB_STEP_SUMMARY"

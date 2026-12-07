@@ -1,0 +1,89 @@
+{
+  "@@locale": "en",
+  "appTitle": "Workshop Hours",
+  "bookTab": "Book equipment",
+  "bookingsTab": "My bookings",
+  "settings": "Settings",
+  "appearance": "Appearance",
+  "language": "Language",
+  "system": "System",
+  "light": "Light",
+  "dark": "Dark",
+  "preferenceError": "Could not save your preference.",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "signInIntro": "Use your workshop member account to see availability and book equipment.",
+  "demoIntro": "Explore reservations with sample equipment.",
+  "openDemo": "Open the demo",
+  "demoSession": "Demo workspace",
+  "email": "Email",
+  "password": "Password",
+  "emailError": "Enter a valid email address.",
+  "passwordError": "Enter your password.",
+  "startupError": "Workshop Hours could not start. Check the app configuration and restart.",
+  "heading": "Equipment availability",
+  "equipment": "Equipment",
+  "laser": "Laser cutter",
+  "printer": "3D printer",
+  "bench": "Assembly bench",
+  "venueHours": "09:00–18:00 · Istanbul time",
+  "duration": "Booking length",
+  "minute": "{minutes} min",
+  "@minute": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "previous": "Previous day",
+  "next": "Next day",
+  "selectDate": "Select a date",
+  "startTime": "Start time",
+  "booked": "Busy",
+  "available": "Available",
+  "slotLabel": "{time}, {status}",
+  "@slotLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "noTimes": "No remaining times for this date and length.",
+  "noEquipment": "No equipment is available.",
+  "refresh": "Refresh",
+  "loading": "Loading availability",
+  "retry": "Try again",
+  "selectTime": "Select an available time",
+  "book": "Reserve equipment",
+  "bookingRange": "{start}–{end}",
+  "@bookingRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmBooking": "Confirm reservation",
+  "bookingSuccess": "Equipment reserved.",
+  "bookingsHeading": "Upcoming reservations",
+  "noBookings": "You have no upcoming reservations.",
+  "cancelBooking": "Cancel reservation",
+  "dismiss": "Back",
+  "confirmCancel": "Cancel this reservation?",
+  "cancellationSuccess": "Reservation cancelled.",
+  "unknownEquipment": "Workshop equipment",
+  "conflictError": "That time was just taken. Choose another available time.",
+  "credentialsError": "Check your email and password and try again.",
+  "sessionError": "Your session expired. Sign in again.",
+  "invalidError": "This reservation can no longer be changed.",
+  "networkError": "Could not reach the workshop. Check your connection and refresh.",
+  "stale": "Showing the last loaded information. Refresh to make changes."
+}
