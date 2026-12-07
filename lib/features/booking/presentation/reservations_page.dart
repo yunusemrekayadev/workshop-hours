@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/booking.dart';
 import 'booking_cubit.dart';
 import 'booking_labels.dart';
+import 'workshop_widgets.dart';
 
 class ReservationsPage extends StatelessWidget {
   const ReservationsPage({super.key});
@@ -12,11 +13,18 @@ class ReservationsPage extends StatelessWidget {
   Future<void> _cancel(BuildContext context, Reservation reservation) async {
     final text = AppLocalizations.of(context)!;
     final cubit = context.read<BookingCubit>();
+    final colors = Theme.of(context).colorScheme;
     final confirmation = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
+        icon: Icon(Icons.event_busy_rounded, color: colors.error, size: 32),
         title: Text(text.confirmCancel),
-        content: Text(windowLabel(context, cubit.calendar, reservation.window)),
+        content: Text(
+          windowLabel(context, cubit.calendar, reservation.window),
+          textAlign: TextAlign.center,
+          style: Theme.of(dialog).textTheme.titleLarge
+              ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog),
@@ -24,6 +32,10 @@ class ReservationsPage extends StatelessWidget {
           ),
           FilledButton(
             key: const Key('confirm-cancel'),
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.error,
+              foregroundColor: colors.onError,
+            ),
             onPressed: () => Navigator.pop(dialog, true),
             child: Text(text.cancelBooking),
           ),
@@ -38,24 +50,28 @@ class ReservationsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
-    final theme = Theme.of(context).textTheme;
     final state = context.watch<BookingCubit>().state;
     final calendar = context.read<BookingCubit>().calendar;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       children: [
-        Text(
-          text.bookingsHeading,
-          style: theme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.8,
-          ),
+        HeroBanner(
+          title: text.bookingsHeading,
+          subtitle: text.venueHours,
+          icon: Icons.event_available_rounded,
+          stats: [
+            HeroStat(
+              icon: Icons.bookmark_added_outlined,
+              label: text.upcomingCount(state.reservations.length),
+            ),
+          ],
         ),
-        const SizedBox(height: 6),
-        Text(text.venueHours),
         const SizedBox(height: 18),
         if (state.reservations.isEmpty && !state.loading && state.issue == null)
-          Text(text.noBookings),
+          EmptyState(
+            icon: Icons.event_available_outlined,
+            message: text.noBookings,
+          ),
         for (final record in state.reservations)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -96,49 +112,103 @@ class _ReservationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final equipment = kind;
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final accent = equipmentColor(context, equipment);
+    final minutes = record.window.endsAt
+        .difference(record.window.startsAt)
+        .inMinutes;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Icon(
-                  equipment == null
-                      ? Icons.handyman_outlined
-                      : equipmentIcon(equipment),
+            Container(width: 6, color: accent),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        EquipmentAvatar(kind: equipment),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                equipment == null
+                                    ? text.unknownEquipment
+                                    : equipmentLabel(text, equipment),
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                MaterialLocalizations.of(context)
+                                    .formatFullDate(
+                                      calendar.dateOf(record.window.startsAt),
+                                    ),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 22,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            windowLabel(context, calendar, record.window),
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontSize: 22,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                        StatusPill(
+                          icon: Icons.timer_outlined,
+                          label: text.minute(minutes),
+                          foreground: colors.onSecondaryContainer,
+                          background: colors.secondaryContainer,
+                        ),
+                      ],
+                    ),
+                    if (cancel != null) ...[
+                      const SizedBox(height: 12),
+                      const Divider(),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                            foregroundColor: colors.error,
+                          ),
+                          onPressed: cancel,
+                          icon: const Icon(Icons.event_busy_outlined),
+                          label: Text(text.cancelBooking),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    equipment == null
-                        ? text.unknownEquipment
-                        : equipmentLabel(text, equipment),
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              MaterialLocalizations.of(context)
-                  .formatFullDate(calendar.dateOf(record.window.startsAt)),
-            ),
-            Text(
-              windowLabel(context, calendar, record.window),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
               ),
             ),
-            if (cancel != null)
-              TextButton.icon(
-                onPressed: cancel,
-                icon: const Icon(Icons.event_busy_outlined),
-                label: Text(text.cancelBooking),
-              ),
           ],
         ),
       ),

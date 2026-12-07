@@ -85,5 +85,28 @@
   "sessionError": "Your session expired. Sign in again.",
   "invalidError": "This reservation can no longer be changed.",
   "networkError": "Could not reach the workshop. Check your connection and refresh.",
-  "stale": "Showing the last loaded information. Refresh to make changes."
+  "stale": "Showing the last loaded information. Refresh to make changes.",
+  "tagline": "Reserve shared tools in 30-minute steps.",
+  "laserHint": "Cutting and engraving",
+  "printerHint": "Prototypes and parts",
+  "benchHint": "Hand tools and assembly",
+  "date": "Date",
+  "openSlots": "{count, plural, =0{No open times} =1{1 open time} other{{count} open times}}",
+  "@openSlots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "upcomingCount": "{count, plural, =0{Nothing booked} =1{1 booking} other{{count} bookings}}",
+  "@upcomingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "about": "About",
+  "aboutBody": "The workshop database checks every reservation, so two members can never hold the same equipment at the same time."
 }

@@ -45,3 +45,10 @@ String windowLabel(
     timeLabel(context, calendar, window.endsAt),
   );
 }
+
+String equipmentHint(AppLocalizations text, EquipmentKind kind) =>
+    switch (kind) {
+      EquipmentKind.laser => text.laserHint,
+      EquipmentKind.printer => text.printerHint,
+      EquipmentKind.bench => text.benchHint,
+    };

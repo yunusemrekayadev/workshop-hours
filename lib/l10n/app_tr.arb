@@ -58,5 +58,14 @@
   "sessionError": "Oturumunuz sona erdi. Tekrar giriş yapın.",
   "invalidError": "Bu rezervasyon artık değiştirilemez.",
   "networkError": "Atölyeye ulaşılamadı. Bağlantınızı kontrol edip yenileyin.",
-  "stale": "Son yüklenen bilgiler gösteriliyor. Değişiklik yapmak için yenileyin."
+  "stale": "Son yüklenen bilgiler gösteriliyor. Değişiklik yapmak için yenileyin.",
+  "tagline": "Ortak ekipmanları 30 dakikalık adımlarla ayırın.",
+  "laserHint": "Kesim ve gravür",
+  "printerHint": "Prototip ve parça",
+  "benchHint": "El aletleri ve montaj",
+  "date": "Tarih",
+  "openSlots": "{count, plural, =0{Müsait saat yok} other{{count} müsait saat}}",
+  "upcomingCount": "{count, plural, =0{Rezervasyon yok} other{{count} rezervasyon}}",
+  "about": "Hakkında",
+  "aboutBody": "Atölye veritabanı her rezervasyonu denetler; böylece iki üye aynı ekipmanı aynı saatte asla ayıramaz."
 }

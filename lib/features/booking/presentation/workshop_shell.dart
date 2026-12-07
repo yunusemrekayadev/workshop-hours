@@ -9,6 +9,7 @@ import '../domain/booking_repository.dart';
 import 'booking_cubit.dart';
 import 'booking_labels.dart';
 import 'session_cubit.dart';
+import 'workshop_widgets.dart';
 
 class WorkshopShell extends StatelessWidget {
   const WorkshopShell({
@@ -75,11 +76,12 @@ class _Workspace extends StatelessWidget {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(text.appTitle),
+          titleSpacing: 16,
+          title: _BrandTitle(title: text.appTitle, demo: demo),
           actions: [
             IconButton(
               tooltip: text.refresh,
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(Icons.refresh_rounded),
               onPressed: state.loading || state.sending
                   ? null
                   : state.catalogue.isEmpty
@@ -93,19 +95,24 @@ class _Workspace extends StatelessWidget {
             ),
             IconButton(
               tooltip: text.signOut,
-              icon: const Icon(Icons.logout),
+              icon: const Icon(Icons.logout_rounded),
               onPressed: state.sending || session.pending
                   ? null
                   : context.read<SessionCubit>().signOut,
             ),
+            const SizedBox(width: 4),
           ],
         ),
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (state.loading || state.sending)
-                LinearProgressIndicator(semanticsLabel: text.loading),
+              SizedBox(
+                height: 3,
+                child: state.loading || state.sending
+                    ? LinearProgressIndicator(semanticsLabel: text.loading)
+                    : null,
+              ),
               if (session.issue case final issue?)
                 _Status(message: bookingIssue(text, issue)),
               if (state.issue case final issue?)
@@ -121,14 +128,6 @@ class _Workspace extends StatelessWidget {
                       child: Text(text.retry),
                     ),
                   ),
-              if (demo)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
-                  child: Text(
-                    text.demoSession,
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                ),
               Expanded(
                 child: Center(
                   child: ConstrainedBox(
@@ -147,10 +146,12 @@ class _Workspace extends StatelessWidget {
           destinations: [
             NavigationDestination(
               icon: const Icon(Icons.calendar_month_outlined),
+              selectedIcon: const Icon(Icons.calendar_month_rounded),
               label: text.bookTab,
             ),
             NavigationDestination(
               icon: const Icon(Icons.event_available_outlined),
+              selectedIcon: const Icon(Icons.event_available_rounded),
               label: text.bookingsTab,
             ),
           ],
@@ -167,23 +168,51 @@ class _Status extends StatelessWidget {
   final Widget? action;
 
   @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 728),
+        child: Notice(message: message, action: action),
+      ),
+    ),
+  );
+}
+
+class _BrandTitle extends StatelessWidget {
+  const _BrandTitle({required this.title, required this.demo});
+
+  final String title;
+  final bool demo;
+
+  @override
   Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    return ColoredBox(
-      color: colors.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        child: Semantics(
-          liveRegion: true,
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
+    return Row(
+      children: [
+        const WorkshopLogo(size: 34),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(message, style: TextStyle(color: colors.onErrorContainer)),
-              ?action,
+              Text(title, overflow: TextOverflow.ellipsis),
+              if (demo)
+                Text(
+                  text.demoSession,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
+                  ),
+                ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -218,15 +247,17 @@ class _SignInState extends State<_SignIn> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final session = context.watch<SessionCubit>().state;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: Text(text.appTitle),
         actions: [
           IconButton(
             tooltip: text.settings,
             onPressed: () => context.push('/settings'),
             icon: const Icon(Icons.settings_outlined),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(
@@ -234,67 +265,105 @@ class _SignInState extends State<_SignIn> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 470),
             child: ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
               children: [
+                const Center(child: WorkshopLogo(size: 76)),
+                const SizedBox(height: 18),
                 Text(
-                  widget.demo ? text.demoIntro : text.signInIntro,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  text.appTitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineMedium,
                 ),
-                const SizedBox(height: 22),
-                Form(
-                  key: _form,
-                  child: AutofillGroup(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!widget.demo) ...[
-                          TextFormField(
-                            key: const Key('member-email'),
-                            controller: _email,
-                            enabled: !session.pending,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.username],
-                            maxLength: 254,
-                            decoration: InputDecoration(
-                              labelText: text.email,
-                              counterText: '',
+                const SizedBox(height: 6),
+                Text(
+                  text.tagline,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 26),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Form(
+                      key: _form,
+                      child: AutofillGroup(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              widget.demo ? text.demoIntro : text.signInIntro,
+                              style: theme.textTheme.titleMedium,
                             ),
-                            validator: (value) =>
-                                RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                    .hasMatch(value?.trim() ?? '')
-                                ? null
-                                : text.emailError,
-                          ),
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            key: const Key('member-password'),
-                            controller: _password,
-                            enabled: !session.pending,
-                            obscureText: true,
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            autofillHints: const [AutofillHints.password],
-                            onFieldSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                              labelText: text.password,
+                            const SizedBox(height: 18),
+                            if (!widget.demo) ...[
+                              TextFormField(
+                                key: const Key('member-email'),
+                                controller: _email,
+                                enabled: !session.pending,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                autofillHints: const [AutofillHints.username],
+                                maxLength: 254,
+                                decoration: InputDecoration(
+                                  labelText: text.email,
+                                  prefixIcon: const Icon(
+                                    Icons.alternate_email_rounded,
+                                  ),
+                                  counterText: '',
+                                ),
+                                validator: (value) =>
+                                    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                        .hasMatch(value?.trim() ?? '')
+                                    ? null
+                                    : text.emailError,
+                              ),
+                              const SizedBox(height: 12),
+                              TextFormField(
+                                key: const Key('member-password'),
+                                controller: _password,
+                                enabled: !session.pending,
+                                obscureText: true,
+                                autocorrect: false,
+                                enableSuggestions: false,
+                                autofillHints: const [AutofillHints.password],
+                                onFieldSubmitted: (_) => _submit(),
+                                decoration: InputDecoration(
+                                  labelText: text.password,
+                                  prefixIcon: const Icon(
+                                    Icons.lock_outline_rounded,
+                                  ),
+                                ),
+                                validator: (value) =>
+                                    value == null || value.isEmpty
+                                    ? text.passwordError
+                                    : null,
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+                            if (session.pending) ...[
+                              const LinearProgressIndicator(),
+                              const SizedBox(height: 12),
+                            ],
+                            if (session.issue case final issue?) ...[
+                              Notice(message: bookingIssue(text, issue)),
+                              const SizedBox(height: 12),
+                            ],
+                            FilledButton.icon(
+                              onPressed: session.pending ? null : _submit,
+                              icon: Icon(
+                                widget.demo
+                                    ? Icons.play_arrow_rounded
+                                    : Icons.login_rounded,
+                              ),
+                              label: Text(
+                                widget.demo ? text.openDemo : text.signIn,
+                              ),
                             ),
-                            validator: (value) => value == null || value.isEmpty
-                                ? text.passwordError
-                                : null,
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                        if (session.pending) const LinearProgressIndicator(),
-                        if (session.issue case final issue?)
-                          _Status(message: bookingIssue(text, issue)),
-                        FilledButton(
-                          onPressed: session.pending ? null : _submit,
-                          child: Text(
-                            widget.demo ? text.openDemo : text.signIn,
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

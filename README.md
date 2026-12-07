@@ -6,9 +6,45 @@ Workshop Hours lets members of a shared workshop reserve equipment, check availa
 
 ## Screenshots
 
-| Equipment availability | My bookings |
-| --- | --- |
-| <img src="docs/screenshots/availability.png" alt="Equipment selector, date, duration, and labeled start times" width="300"> | <img src="docs/screenshots/my-bookings.png" alt="A member’s upcoming laser cutter reservation and cancellation action" width="300"> |
+Light theme, English:
+
+| Equipment availability | Start times | Confirm reservation |
+| --- | --- | --- |
+| <img src="docs/screenshots/availability.png" alt="Equipment selector with tiles, date, and booking length" width="230"> | <img src="docs/screenshots/start-times.png" alt="Start time grid with available and busy slots" width="230"> | <img src="docs/screenshots/confirm.png" alt="Reservation confirmation dialog" width="230"> |
+
+| My bookings | Settings | Sign in |
+| --- | --- | --- |
+| <img src="docs/screenshots/my-bookings.png" alt="Two upcoming reservations with cancel actions" width="230"> | <img src="docs/screenshots/settings.png" alt="Settings with an appearance segmented control, language list, and About card" width="230"> | <img src="docs/screenshots/sign-in.png" alt="Demo sign-in screen with the app mark" width="230"> |
+
+Dark theme, English:
+
+| Equipment availability | Start times | Confirm reservation |
+| --- | --- | --- |
+| <img src="docs/screenshots/availability-dark.png" alt="Equipment selector with tiles, date, and booking length in the dark theme" width="230"> | <img src="docs/screenshots/start-times-dark.png" alt="Start time grid with available and busy slots in the dark theme" width="230"> | <img src="docs/screenshots/confirm-dark.png" alt="Reservation confirmation dialog in the dark theme" width="230"> |
+
+| My bookings | Settings | Sign in |
+| --- | --- | --- |
+| <img src="docs/screenshots/my-bookings-dark.png" alt="Two upcoming reservations with cancel actions in the dark theme" width="230"> | <img src="docs/screenshots/settings-dark.png" alt="Settings with an appearance segmented control, language list, and About card in the dark theme" width="230"> | <img src="docs/screenshots/sign-in-dark.png" alt="Demo sign-in screen with the app mark in the dark theme" width="230"> |
+
+Açık tema, Türkçe:
+
+| Ekipman müsaitliği | Başlangıç saatleri | Rezervasyonu onayla |
+| --- | --- | --- |
+| <img src="docs/screenshots/availability-tr.png" alt="Equipment selector with tiles, date, and booking length in Turkish with the light theme" width="230"> | <img src="docs/screenshots/start-times-tr.png" alt="Start time grid with available and busy slots in Turkish with the light theme" width="230"> | <img src="docs/screenshots/confirm-tr.png" alt="Reservation confirmation dialog in Turkish with the light theme" width="230"> |
+
+| Rezervasyonlarım | Ayarlar | Giriş |
+| --- | --- | --- |
+| <img src="docs/screenshots/my-bookings-tr.png" alt="Two upcoming reservations with cancel actions in Turkish with the light theme" width="230"> | <img src="docs/screenshots/settings-tr.png" alt="Settings with an appearance segmented control, language list, and About card in Turkish with the light theme" width="230"> | <img src="docs/screenshots/sign-in-tr.png" alt="Demo sign-in screen with the app mark in Turkish with the light theme" width="230"> |
+
+Koyu tema, Türkçe:
+
+| Ekipman müsaitliği | Başlangıç saatleri | Rezervasyonu onayla |
+| --- | --- | --- |
+| <img src="docs/screenshots/availability-tr-dark.png" alt="Equipment selector with tiles, date, and booking length in Turkish with the dark theme" width="230"> | <img src="docs/screenshots/start-times-tr-dark.png" alt="Start time grid with available and busy slots in Turkish with the dark theme" width="230"> | <img src="docs/screenshots/confirm-tr-dark.png" alt="Reservation confirmation dialog in Turkish with the dark theme" width="230"> |
+
+| Rezervasyonlarım | Ayarlar | Giriş |
+| --- | --- | --- |
+| <img src="docs/screenshots/my-bookings-tr-dark.png" alt="Two upcoming reservations with cancel actions in Turkish with the dark theme" width="230"> | <img src="docs/screenshots/settings-tr-dark.png" alt="Settings with an appearance segmented control, language list, and About card in Turkish with the dark theme" width="230"> | <img src="docs/screenshots/sign-in-tr-dark.png" alt="Demo sign-in screen with the app mark in Turkish with the dark theme" width="230"> |
 
 ## Features
 
@@ -17,13 +53,43 @@ Workshop Hours lets members of a shared workshop reserve equipment, check availa
 - Review and cancel your future reservations. Members see busy time ranges for shared equipment and the full details of their own bookings.
 - After a conflicting write, the app refreshes availability and asks the member to select a new time. If a refresh fails, the current session can show the last loaded information with writes disabled.
 - Switch between English and Turkish and between Light, Dark, and System themes.
+- Pick equipment from color-coded tiles, scan a start-time grid where busy slots are struck through and locked, and confirm with a summary of equipment, date, time, and venue hours.
 - Try the complete workflow with fictional equipment and busy times. Demo reservations live in memory.
+
+## Design and theming
+
+The interface uses Material 3 with a warm workshop palette: a safety-orange primary on stone-tinted neutral surfaces. It is defined in `lib/core/theme.dart`. One `workshopTheme(Brightness)` function builds both the light and dark themes, so the app bar, cards, chips, buttons, segmented controls, inputs, dialogs, navigation bar, and snack bars share the same shapes and colors.
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| Primary | `#C2410C` | `#FDBA74` | Primary actions, selection, focus |
+| Hero gradient | `#EA580C` → `#B45309` | `#9A3412` → `#57260B` | App mark and page headers |
+| Surface | `#FBF8F5` | `#141110` | Page background |
+| Available | `#047857` on `#D1FAE5` | `#34D399` on `#064E3B` | Bookable start times |
+| Busy | `#9F1239` on `#FFE4E6` | `#FDA4AF` on `#4C0519` | Taken start times |
+| Laser cutter | `#E11D48` | `#FB7185` | Equipment tile, avatar, and reservation stripe |
+| 3D printer | `#7C3AED` | `#A78BFA` | Equipment tile, avatar, and reservation stripe |
+| Assembly bench | `#0284C7` | `#38BDF8` | Equipment tile, avatar, and reservation stripe |
+
+Slot and equipment colors live in the `WorkshopPalette` theme extension. Shared building blocks such as `WorkshopLogo`, `HeroBanner`, `HeroStat`, `SectionLabel`, `EquipmentAvatar`, `StatusPill`, `Notice`, and `EmptyState` are in `lib/features/booking/presentation/workshop_widgets.dart`. Status never depends on color alone: every slot also shows an icon and the words Available or Busy, and busy times are struck through.
+
+The screenshots above are rendered at 390 × 844 logical pixels from the demo repository with Roboto and Material Icons.
+
+## Localization
+
+The app ships with English and Turkish. Strings live in ARB files under `lib/l10n/`, with `app_en.arb` as the template, and `flutter gen-l10n` generates `AppLocalizations` (the generated Dart files are not committed). Dates and times use the active locale through `flutter_localizations`. The language defaults to English and can be changed in Settings, which stores the choice.
+
+To add a language, for example German:
+
+1. Copy `lib/l10n/app_en.arb` to `lib/l10n/app_de.arb`, set `"@@locale": "de"`, and translate the values. Keep placeholders such as `{minutes}`, `{count}`, `{start}`, and `{end}`.
+2. Run `flutter gen-l10n`.
+3. Accept the new code in `Preferences.load` and `PreferencesCubit.setLanguage` in `lib/core/preferences.dart`, and add an entry to the language list in `lib/features/booking/presentation/settings_page.dart`.
 
 ## Technology choices
 
 | Technology | Reason |
 | --- | --- |
-| Flutter and Material 3 | Responsive booking controls, text status labels, and accessible time buttons across mobile widths. |
+| Flutter and Material 3 | Responsive booking controls with a themed light and dark design, text status labels, and accessible time buttons across mobile widths. |
 | Flutter Bloc and Cubit | Model availability, submissions, conflicts, and cancellation as explicit, testable state transitions. Request revisions discard late results after a filter change. |
 | Supabase and PostgreSQL | Auth identifies members, row-level security limits access, and a GiST exclusion constraint enforces non-overlap in the database. |
 | get_it and go_router | Inject the configured repository and define the equipment, reservations, and settings routes. |

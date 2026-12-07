@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/bootstrap.dart';
 import 'core/preferences.dart';
+import 'core/theme.dart';
 import 'l10n/app_localizations.dart';
 import 'workshop_app.dart';
 
@@ -18,6 +19,9 @@ Future<void> main() async {
         locale: Locale(preferences.language),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        themeMode: preferences.theme,
+        theme: workshopTheme(Brightness.light),
+        darkTheme: workshopTheme(Brightness.dark),
         home: const _StartupError(),
       ),
     );
@@ -32,7 +36,22 @@ class _StartupError extends StatelessWidget {
     body: Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Text(AppLocalizations.of(context)!.startupError),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.build_circle_outlined,
+              size: 56,
+              color: Theme.of(context).colorScheme.error,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              AppLocalizations.of(context)!.startupError,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ],
+        ),
       ),
     ),
   );
